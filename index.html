@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paradise Türk - تعلم اللغة التركية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-purple: #4a2b4d;
+            --accent-gold: #c28d75;
+            --soft-gold: #e5c3b3;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--primary-purple);
+            color: var(--white);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, var(--accent-gold), var(--soft-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .bg-gold-gradient {
+            background: linear-gradient(135deg, var(--accent-gold), var(--soft-gold));
+        }
+
+        .card-shadow {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .category-card {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(194, 141, 117, 0.3);
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-gold);
+            background-color: rgba(194, 141, 117, 0.1);
+        }
+
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .crown-icon {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        /* واجهة القفل بنفس ستايل التطبيق */
+        #auth-overlay {
+            background: var(--primary-purple);
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #loading-overlay {
+            background: var(--primary-purple);
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--accent-gold);
+            border-radius: 10px;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="loading-overlay">
+        <div class="text-center">
+            <div class="crown-icon text-6xl mb-4">👑</div>
+            <h2 class="text-2xl font-bold gold-gradient tracking-widest uppercase">Paradise Türk</h2>
+        </div>
+    </div>
+
+    <div id="auth-overlay" class="hidden">
+        <div class="bg-white/5 border border-white/10 p-8 rounded-3xl shadow-2xl w-full max-w-sm text-center card-shadow">
+            <div class="crown-icon text-5xl mb-4">👑</div>
+            <h2 class="text-xl font-bold gold-gradient mb-2 uppercase">دخول خاص لطلاب بارادايس ترك فقط</h2>
+            <p class="text-gray-400 text-sm mb-6">يرجى إدخال البريد الإلكتروني المسجل</p>
+            
+            <input type="email" id="user-email" placeholder="example@gmail.com" 
+                   class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl mb-4 text-center text-white focus:border-accent-gold outline-none shadow-inner">
+            
+            <button onclick="verifyAccess()" id="login-btn" class="w-full bg-gold-gradient text-[#4a2b4d] font-bold py-3 rounded-xl btn-bounce shadow-lg">
+                فتح البوابة
+            </button>
+            
+            <p id="auth-msg" class="text-red-400 mt-4 text-sm font-bold hidden"></p>
+        </div>
+    </div>
+
+    <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col p-4 pb-20 hidden">
+        
+        <header class="flex justify-between items-center py-6">
+            <div class="flex flex-col">
+                <h1 class="text-2xl font-bold tracking-tighter uppercase leading-none">PARADISE<span class="text-[#c28d75]">TÜRK</span></h1>
+                <p class="text-[10px] text-gray-300 tracking-[0.2em]">LANGUAGE EDUCATION</p>
+            </div>
+            <div class="bg-white/10 p-2 rounded-full flex items-center gap-2 px-3 border border-white/20">
+                <span class="text-sm font-bold" id="score-display">0</span>
+                <span class="text-lg">👑</span>
+            </div>
+        </header>
+
+        <main id="main-content" class="flex-grow">
+            </main>
+
+        <nav id="footer-nav" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#3a223c] border-t border-white/10 p-3 flex justify-around items-center">
+            <button onclick="showCategories()" id="nav-home" class="flex flex-col items-center gap-1 opacity-100 text-[#c28d75]">
+                <span class="text-xl">🏠</span>
+                <span class="text-[10px]">الرئيسية</span>
+            </button>
+            <button onclick="showProfile()" id="nav-profile" class="flex flex-col items-center gap-1 opacity-50 hover:text-[#c28d75]">
+                <span class="text-xl">👤</span>
+                <span class="text-[10px]">بروفايلي</span>
+            </button>
+        </nav>
+    </div>
+
+    <div id="msg-box" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 rounded-2xl hidden z-50 text-center card-shadow min-w-[200px]">
+        <div id="msg-icon" class="text-5xl mb-3"></div>
+        <div id="msg-text" class="text-xl font-bold"></div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyt8Bx9uNuL0aplfRfUma4a2-FFzZOX9a7J3kDBZdsSSK1vF3S51FRS9bCXFmTJkwM5/exec";
+        
+        const data = [
+            // القوائم الـ 30 (محفوظة بالكامل كما هي)
+            { id: "numbers", title: "الأرقام", icon: "🔢", words: [{ tr: "Bir", ar: "واحد", img: "1️⃣" }, { tr: "İki", ar: "اثنان", img: "2️⃣" }, { tr: "Üç", ar: "ثلاثة", img: "3️⃣" }, { tr: "Dört", ar: "أربعة", img: "4️⃣" }, { tr: "Beş", ar: "خمسة", img: "5️⃣" }, { tr: "Altı", ar: "ستة", img: "6️⃣" }, { tr: "Yedi", ar: "سبعة", img: "7️⃣" }, { tr: "Sekiz", ar: "ثمانية", img: "8️⃣" }, { tr: "Dokuz", ar: "تسعة", img: "9️⃣" }, { tr: "On", ar: "عشرة", img: "🔟" }]},
+            { id: "colors", title: "الألوان", icon: "🎨", words: [{ tr: "Kırmızı", ar: "أحمر", img: "🔴" }, { tr: "Mavi", ar: "أزرق", img: "🔵" }, { tr: "Yeşil", ar: "أخضر", img: "🟢" }, { tr: "Sarı", ar: "أصفر", img: "🟡" }, { tr: "Siyah", ar: "أسود", img: "⚫" }, { tr: "Beyaz", ar: "أبيض", img: "⚪" }, { tr: "Turuncu", ar: "برتقالي", img: "🟠" }, { tr: "Mor", ar: "أرجواني", img: "🟣" }, { tr: "Pembe", ar: "وردي", img: "🌸" }, { tr: "Kahverengi", ar: "بني", img: "🟤" }]},
+            { id: "family", title: "العائلة", icon: "👨‍👩‍👧", words: [{ tr: "Anne", ar: "أم", img: "👩" }, { tr: "Baba", ar: "أب", img: "👨" }, { tr: "Kardeş", ar: "أخ/أخت", img: "👦" }, { tr: "Dede", ar: "جد", img: "👴" }, { tr: "Nene", ar: "جدة", img: "👵" }, { tr: "Oğul", ar: "ابن", img: "👶" }, { tr: "Kız", ar: "بنت", img: "👧" }, { tr: "Amca", ar: "عم", img: "👱‍♂️" }, { tr: "Hala", ar: "عمة", img: "👱‍♀️" }, { tr: "Teyze", ar: "خالة", img: "👩‍💼" }]},
+            { id: "fruits", title: "الفواكه", icon: "🍎", words: [{ tr: "Elma", ar: "تفاح", img: "🍎" }, { tr: "Muz", ar: "موز", img: "🍌" }, { tr: "Çilek", ar: "فراولة", img: "🍓" }, { tr: "Üزüm", ar: "عنب", img: "🍇" }, { tr: "Karpuz", ar: "بطيخ", img: "🍉" }, { tr: "Portakal", ar: "برتقال", img: "🍊" }, { tr: "Limon", ar: "ليمون", img: "🍋" }, { tr: "Kiraz", ar: "كرز", img: "🍒" }, { tr: "Armut", ar: "كمثرى", img: "🍐" }, { tr: "Şeftali", ar: "خوخ", img: "🍑" }]},
+            { id: "jobs", title: "المهن", icon: "💼", words: [{ tr: "Doktor", ar: "طبيب", img: "⛑️" }, { tr: "Öğretmen", ar: "معلم", img: "👨‍🏫" }, { tr: "Mühendis", ar: "مهندس", img: "👷" }, { tr: "Polis", ar: "شرطي", img: "👮" }, { tr: "Aşçı", ar: "طباخ", img: "👨‍🍳" }, { tr: "Pilot", ar: "طيار", img: "👨‍✈️" }, { tr: "Avukat", ar: "محامي", img: "⚖️" }, { tr: "Hemşire", ar: "ممرضة", img: "👩‍⚕️" }, { tr: "Çiftçi", ar: "مزارع", img: "👨‍🌾" }, { tr: "Sanatçı", ar: "فنان", img: "🎨" }]},
+            { id: "animals", title: "الحيوانات", icon: "🦁", words: [{ tr: "Kedi", ar: "قطة", img: "🐱" }, { tr: "Köpek", ar: "كلب", img: "🐶" }, { tr: "Aslan", ar: "أسد", img: "🦁" }, { tr: "Kuş", ar: "عصفور", img: "🐦" }, { tr: "At", ar: "حصان", img: "🐎" }, { tr: "Fil", ar: "فيل", img: "🐘" }, { tr: "Maymun", ar: "قرد", img: "🐒" }, { tr: "Tavşan", ar: "أرنب", img: "🐰" }, { tr: "Balık", ar: "سمكة", img: "🐟" }, { tr: "Ayı", ar: "دب", img: "🐻" }]},
+            { id: "clothes", title: "الملابس", icon: "👕", words: [{ tr: "Ceket", ar: "سترة", img: "🧥" }, { tr: "Pantolon", ar: "بنطال", img: "👖" }, { tr: "Gömlek", ar: "قميص", img: "👕" }, { tr: "Ayakkabı", ar: "حذاء", img: "👟" }, { tr: "Şapka", ar: "قبعة", img: "🧢" }, { tr: "Elbise", ar: "فستان", img: "👗" }, { tr: "Çorap", ar: "جوارب", img: "🧦" }, { tr: "Eldiven", ar: "قفازات", img: "🧤" }, { tr: "Kemer", ar: "حزام", img: "🎗️" }, { tr: "Gözlük", ar: "نظارات", img: "👓" }]},
+            { id: "nature", title: "الطبيعة", icon: "🌿", words: [{ tr: "Güneş", ar: "شمس", img: "☀️" }, { tr: "Ay", ar: "قمر", img: "🌙" }, { tr: "Yıldız", ar: "نجمة", img: "⭐" }, { tr: "Deniz", ar: "بحر", img: "🌊" }, { tr: "Dağ", ar: "جبل", img: "⛰️" }, { tr: "Ağaç", ar: "شجرة", img: "🌳" }, { tr: "Çiçek", ar: "زهرة", img: "🌻" }, { tr: "Yağmur", ar: "مطر", img: "🌧️" }, { tr: "Kar", ar: "ثلج", img: "❄️" }, { tr: "Rüzgar", ar: "ريح", img: "💨" }]},
+            { id: "home", title: "المنزل", icon: "🏠", words: [{ tr: "Kapı", ar: "باب", img: "🚪" }, { tr: "Pencere", ar: "نافذة", img: "🪟" }, { tr: "Mutfak", ar: "مطبخ", img: "🍳" }, { tr: "Yatak", ar: "سرير", img: "🛏️" }, { tr: "Masa", ar: "طاولة", img: "🪑" }, { tr: "Lamba", ar: "مصباح", img: "💡" }, { tr: "Banyo", ar: "حمام", img: "🚿" }, { tr: "Bahçe", ar: "حديقة", img: "🏡" }, { tr: "Ayna", ar: "مرآة", img: "🪞" }, { tr: "Halı", ar: "سجادة", img: "🧶" }]},
+            { id: "verbs", title: "الأفعال الشائعة", icon: "🏃", words: [{ tr: "Gel", ar: "تعال", img: "🏃‍♂️" }, { tr: "Git", ar: "اذهب", img: "🚶‍♂️" }, { tr: "Oku", ar: "اقرأ", img: "📖" }, { tr: "Yaz", ar: "اكتب", img: "✍️" }, { tr: "İç", ar: "اشرب", img: "🥤" }, { tr: "Ye", ar: "كل", img: "🍔" }, { tr: "Bak", ar: "انظر", img: "👀" }, { tr: "Dinle", ar: "استمع", img: "👂" }, { tr: "Oyna", ar: "العب", img: "🎮" }, { tr: "Uyu", ar: "نم", img: "😴" }]},
+            { id: "school", title: "المدرسة", icon: "🎒", words: [{ tr: "Kalem", ar: "قلم", img: "✏️" }, { tr: "Kitap", ar: "كتاب", img: "📚" }, { tr: "Defter", ar: "دفتر", img: "📓" }, { tr: "Okul", ar: "مدرسة", img: "🏫" }, { tr: "Sınıf", ar: "صف", img: "🚪" }, { tr: "Sıra", ar: "مقعد", img: "🪑" }, { tr: "Çanta", ar: "حقيبة", img: "🎒" }, { tr: "Silgi", ar: "ممحاة", img: "🧼" }, { tr: "Öğrenci", ar: "طالب", img: "👨‍🎓" }, { tr: "Sınav", ar: "امتحان", img: "📝" }]},
+            { id: "body", title: "جسم الإنسان", icon: "👤", words: [{ tr: "Göz", ar: "عين", img: "👁️" }, { tr: "Kulak", ar: "أذن", img: "👂" }, { tr: "Burun", ar: "أنف", img: "👃" }, { tr: "Ağız", ar: "فم", img: "👄" }, { tr: "El", ar: "يد", img: "✋" }, { tr: "Ayak", ar: "قدم", img: "🦶" }, { tr: "Baş", ar: "رأس", img: "💆" }, { tr: "Saç", ar: "شعر", img: "💇" }, { tr: "Kalp", ar: "قلب", img: "❤️" }, { tr: "Parmak", ar: "اصبع", img: "☝️" }]},
+            { id: "kitchen", title: "المطبخ", icon: "🍴", words: [{ tr: "Tabak", ar: "صحن", img: "🍽️" }, { tr: "Bardak", ar: "كأس", img: "🥛" }, { tr: "Kaşık", ar: "ملعقة", img: "🥄" }, { tr: "Çatal", ar: "شوكة", img: "🍴" }, { tr: "Bıçak", ar: "سكين", img: "🔪" }, { tr: "Tencere", ar: "قدر", img: "🍲" }, { tr: "Ekmek", ar: "خبز", img: "🍞" }, { tr: "Su", ar: "ماء", img: "💧" }, { tr: "Çay", ar: "شاي", img: "☕" }, { tr: "Şeker", ar: "سكر", img: "🍬" }]},
+            { id: "weather", title: "الطقس", icon: "☁️", words: [{ tr: "Sıcak", ar: "حار", img: "🔥" }, { tr: "Soğuk", ar: "بارد", img: "❄️" }, { tr: "Bulutlu", ar: "غائم", img: "☁️" }, { tr: "Güneşli", ar: "مشمس", img: "☀️" }, { tr: "Karlı", ar: "مثلج", img: "☃️" }, { tr: "Yağmurlu", ar: "ممطر", img: "🌧️" }, { tr: "Fırtına", ar: "عاصفة", img: "⛈️" }, { tr: "Derece", ar: "درجة", img: "🌡️" }, { tr: "Hava", ar: "هواء/جو", img: "🌬️" }, { tr: "Gökkuşağı", ar: "قوس قزح", img: "🌈" }]},
+            { id: "transport", title: "المواصلات", icon: "🚀", words: [{ tr: "Araba", ar: "سيارة", img: "🚗" }, { tr: "Otobüs", ar: "حافلة", img: "🚌" }, { tr: "Uçak", ar: "طائرة", img: "✈️" }, { tr: "Tren", ar: "قطار", img: "🚆" }, { tr: "Gemi", ar: "سفينة", img: "🚢" }, { tr: "Bisiklet", ar: "دراجة", img: "🚲" }, { tr: "Motosiklet", ar: "دراجة نارية", img: "🏍️" }, { tr: "Taksi", ar: "تكسي", img: "🚕" }, { tr: "Metro", ar: "مترو", img: "🚇" }, { tr: "Helikopter", ar: "مروحية", img: "🚁" }]},
+            { id: "places", title: "الأماكن", icon: "📍", words: [{ tr: "Hastane", ar: "مستشفى", img: "🏥" }, { tr: "Park", ar: "حديقة", img: "🌳" }, { tr: "Market", ar: "سوق", img: "🛒" }, { tr: "Cami", ar: "مسجد", img: "🕌" }, { tr: "Ev", ar: "بيت", img: "🏠" }, { tr: "Ofis", ar: "مكتب", img: "🏢" }, { tr: "Restoran", ar: "مطعم", img: "🍴" }, { tr: "Banka", ar: "بنك", img: "🏦" }, { tr: "Eczane", ar: "صيدلية", img: "💊" }, { tr: "Kütüphane", ar: "مكتبة", img: "🏛️" }]},
+            { id: "time", title: "الوقت", icon: "⏰", words: [{ tr: "Saat", ar: "ساعة", img: "🕒" }, { tr: "Gün", ar: "يوم", img: "📅" }, { tr: "Hafta", ar: "أسبوع", img: "🗓️" }, { tr: "Ay", ar: "شهر", img: "🌑" }, { tr: "Yıl", ar: "سنة", img: "🎆" }, { tr: "Bugün", ar: "اليوم", img: "⬇️" }, { tr: "Dün", ar: "أمس", img: "⬅️" }, { tr: "Yarın", ar: "غداً", img: "➡️" }, { tr: "Sabah", ar: "صباح", img: "🌅" }, { tr: "Akşam", ar: "مساء", img: "🌇" }]},
+            { id: "vegetables", title: "الخضروات", icon: "🥦", words: [{ tr: "Domates", ar: "طماطم", img: "🍅" }, { tr: "Salatalık", ar: "خيار", img: "🥒" }, { tr: "Patates", ar: "بطاطس", img: "🥔" }, { tr: "Soğan", ar: "بصل", img: "🧅" }, { tr: "Havuç", ar: "جزر", img: "🥕" }, { tr: "Patlıcan", ar: "باذنجان", img: "🍆" }, { tr: "Biber", ar: "فلفل", img: "🫑" }, { tr: "Mısır", ar: "ذرة", img: "🌽" }, { tr: "Sarımsak", ar: "ثوم", img: "🧄" }, { tr: "Marul", ar: "خس", img: "🥬" }]},
+            { id: "feelings", title: "المشاعر", icon: "😊", words: [{ tr: "Mutlu", ar: "سعيد", img: "😊" }, { tr: "Üzgün", ar: "حزين", img: "😢" }, { tr: "Kızgın", ar: "غاضب", img: "😠" }, { tr: "Yorgun", ar: "تعبان", img: "😫" }, { tr: "Aç", ar: "جائع", img: "😋" }, { tr: "Susuz", ar: "عطشان", img: "🥵" }, { tr: "Şaşkın", ar: "متفاجئ", img: "😲" }, { tr: "Korkmuş", ar: "خائف", img: "😨" }, { tr: "Hasta", ar: "مريض", img: "🤒" }, { tr: "İyi", ar: "بخير", img: "👍" }]},
+            { id: "hobbies", title: "الهوايات", icon: "🎸", words: [{ tr: "Yüzme", ar: "سباحة", img: "🏊" }, { tr: "Koşu", ar: "جري", img: "🏃" }, { tr: "Yürüyüş", ar: "مشي", img: "🚶" }, { tr: "Resim", ar: "رسم", img: "🎨" }, { tr: "Müzik", ar: "موسيقى", img: "🎵" }, { tr: "Dans", ar: "رقص", img: "💃" }, { tr: "Kitap okuma", ar: "قراءة", img: "📖" }, { tr: "Yemek yapma", ar: "طبخ", img: "👨‍🍳" }, { tr: "Fotoğraf", ar: "تصوير", img: "📸" }, { tr: "Futbol", ar: "كرة قدم", img: "⚽" }]},
+            { id: "tech", title: "التكنولوجيا", icon: "📱", words: [{ tr: "Telefon", ar: "هاتف", img: "📱" }, { tr: "Bilgisayar", ar: "حاسوب", img: "💻" }, { tr: "İnternet", ar: "إنترنت", img: "🌐" }, { tr: "Ekran", ar: "شاشة", img: "🖥️" }, { tr: "Kamera", ar: "كاميرا", img: "📷" }, { tr: "Kulaklık", ar: "سماعات", img: "🎧" }, { tr: "Şarj cihazı", ar: "شاحن", img: "🔌" }, { tr: "Klavye", ar: "لوحة مفاتيح", img: "⌨️" }, { tr: "Fare", ar: "فأرة", img: "🖱️" }, { tr: "Yazıcı", ar: "طابعة", img: "🖨️" }]},
+            { id: "bathroom", title: "الحمام", icon: "🚿", words: [{ tr: "Sabun", ar: "صابون", img: "🧼" }, { tr: "Havlular", ar: "مناشف", img: "🧖" }, { tr: "Fırça", ar: "فرشاة", img: "🪥" }, { tr: "Macun", ar: "معجون", img: "🧴" }, { tr: "Şampuan", ar: "شامبو", img: "🧴" }, { tr: "Su", ar: "ماء", img: "🚰" }, { tr: "Tuvalet", ar: "مرحاض", img: "🚽" }, { tr: "Ayna", ar: "مرآة", img: "🪞" }, { tr: "Duش", ar: "دوش", img: "🚿" }, { tr: "Tarak", ar: "مشط", img: "🪮" }]},
+            { id: "office", title: "المكتب", icon: "🏢", words: [{ tr: "Masa", ar: "طاولة", img: "🛋️" }, { tr: "Sandalye", ar: "كرسي", img: "🪑" }, { tr: "Kağıت", ar: "ورق", img: "📄" }, { tr: "Dosya", ar: "ملف", img: "📁" }, { tr: "Zımba", ar: "خرامة/دباسة", img: "📎" }, { tr: "Makas", ar: "مقص", img: "✂️" }, { tr: "Bant", ar: "لاصق", img: "🎞️" }, { tr: "Takvim", ar: "تقويم", img: "📅" }, { tr: "Saat", ar: "ساعة", img: "⌚" }, { tr: "Lamba", ar: "مصباح", img: "💡" }]},
+            { id: "music", title: "الموسيقى", icon: "🎵", words: [{ tr: "Gitar", ar: "جيتار", img: "🎸" }, { tr: "Piyano", ar: "بيانو", img: "🎹" }, { tr: "Keman", ar: "كمان", img: "🎻" }, { tr: "Davul", ar: "طبل", img: "🥁" }, { tr: "Şarkı", ar: "أغنية", img: "🎤" }, { tr: "Nota", ar: "نوتة", img: "🎶" }, { tr: "Radyo", ar: "راديو", img: "📻" }, { tr: "Konser", ar: "حفل", img: "🎟️" }, { tr: "Ses", ar: "صوت", img: "🔊" }, { tr: "Koro", ar: "كورال", img: "👥" }]},
+            { id: "sports", title: "الرياضة", icon: "🏀", words: [{ tr: "Top", ar: "كرة", img: "⚽" }, { tr: "Basketbol", ar: "كرة سلة", img: "🏀" }, { tr: "Voleybol", ar: "كرة طائرة", img: "🏐" }, { tr: "Tenis", ar: "تنس", img: "🎾" }, { tr: "Yüzme", ar: "سباحة", img: "🏊" }, { tr: "Koşu", ar: "جري", img: "🏃" }, { tr: "Jimnastik", ar: "جمباز", img: "🤸" }, { tr: "Bisiklet", ar: "دراجة", img: "🚲" }, { tr: "Takım", ar: "فريق", img: "🏟️" }, { tr: "Maç", ar: "مباراة", img: "🏁" }]},
+            { id: "space", title: "الفضاء", icon: "🚀", words: [{ tr: "Dünya", ar: "الأرض", img: "🌍" }, { tr: "Güneş", ar: "الشمس", img: "☀️" }, { tr: "Ay", ar: "القمر", img: "🌙" }, { tr: "Yıldız", ar: "نجمة", img: "⭐" }, { tr: "Gezegen", ar: "كوكب", img: "🪐" }, { tr: "Astronot", ar: "رائد فضاء", img: "👨‍🚀" }, { tr: "Roket", ar: "صاروخ", img: "🚀" }, { tr: "Galaksi", ar: "مجرة", img: "🌌" }, { tr: "Teleskop", ar: "تلسكوب", img: "🔭" }, { tr: "Kuyruklu yıldız", ar: "مذنب", img: "☄️" }]},
+            { id: "vacation", title: "العطلة", icon: "🏖️", words: [{ tr: "Tatil", ar: "عطلة", img: "🏖️" }, { tr: "Otel", ar: "فندق", img: "🏨" }, { tr: "Plaj", ar: "شاطئ", img: "🏖️" }, { tr: "Deniz", ar: "بحر", img: "🌊" }, { tr: "Kum", ar: "رمل", img: "🏖️" }, { tr: "Güneş kremi", ar: "واقي شمس", img: "🧴" }, { tr: "Bavul", ar: "حقيبة سفر", img: "🧳" }, { tr: "Pasaport", ar: "جواز سفر", img: "🛂" }, { tr: "Bilet", ar: "تذكرة", img: "🎫" }, { tr: "Harita", ar: "خريطة", img: "🗺️" }]},
+            { id: "emotions2", title: "مشاعر متقدمة", icon: "🤯", words: [{ tr: "Heyecanlı", ar: "متحمس", img: "🤩" }, { tr: "Endişeli", ar: "قلق", img: "😟" }, { tr: "Gururlu", ar: "فخور", img: "😌" }, { tr: "Utangaç", ar: "خجول", img: "☺️" }, { tr: "Sıkılmış", ar: "ملان", img: "😑" }, { tr: "Yalnız", ar: "وحيد", img: "🙍" }, { tr: "Emin", ar: "متأكد", img: "🧐" }, { tr: "Kararsız", ar: "متردد", img: "🤔" }, { tr: "Umutlu", ar: "متأمل", img: "✨" }, { tr: "Kıskanç", ar: "غيور", img: "😒" }]},
+            { id: "city", title: "في المدينة", icon: "🏙️", words: [{ tr: "Cadde", ar: "شارع", img: "🛣️" }, { tr: "Meydan", ar: "ميدان", img: "🏛️" }, { tr: "Bina", ar: "بناء", img: "🏢" }, { tr: "Işıklar", ar: "إشارات ضوئية", img: "🚦" }, { tr: "Köprü", ar: "جسر", img: "🌉" }, { tr: "Dükkan", ar: "محل", img: "🛍️" }, { tr: "Fırın", ar: "مخبز", img: "🥖" }, { tr: "Eczane", ar: "صيدلية", img: "💊" }, { tr: "Park", ar: "منزه", img: "⛲" }, { tr: "Karakol", ar: "مركز شرطة", img: "🚓" }]},
+            { id: "garden", title: "أدوات الحديقة", icon: "🪴", words: [{ tr: "Toprak", ar: "تراب", img: "🪴" }, { tr: "Tohum", ar: "بذرة", img: "🌱" }, { tr: "Su", ar: "ماء", img: "💧" }, { tr: "Kova", ar: "دلو", img: "🪣" }, { tr: "Kürek", ar: "مجرفة", img: "🥄" }, { tr: "Hortum", ar: "خرطوم", img: "🐍" }, { tr: "Çim", ar: "عشب", img: "🌿" }, { tr: "Böcek", ar: "حشرة", img: "🐞" }, { tr: "Arı", ar: "نحلة", img: "🐝" }, { tr: "Kelebek", ar: "فراشة", img: "🦋" }]}
+        ];
+
+        let currentScore = parseInt(localStorage.getItem('paradise_score') || '0');
+        const mainContent = document.getElementById('main-content');
+        const scoreDisplay = document.getElementById('score-display');
+
+        async function verifyAccess() {
+            const emailInput = document.getElementById('user-email').value.trim().toLowerCase();
+            const btn = document.getElementById('login-btn');
+            const msg = document.getElementById('auth-msg');
+
+            if(!emailInput) return alert("لطفاً أدخلي البريد الإلكتروني");
+
+            btn.innerText = "جاري التحقق...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(`${SCRIPT_URL}?email=${encodeURIComponent(emailInput)}&t=${new Date().getTime()}`);
+                const result = await response.json();
+
+                if (result.status === "success") {
+                    localStorage.setItem('paradise_access_granted', 'true');
+                    document.getElementById('auth-overlay').classList.add('hidden');
+                    document.getElementById('app').classList.remove('hidden');
+                    showCategories();
+                } else {
+                    msg.innerText = "هذا البريد غير مسجل كطالب VIP.";
+                    msg.classList.remove('hidden');
+                }
+            } catch (error) {
+                msg.innerText = "حدث خطأ في الاتصال. تأكدي من إعدادات النشر.";
+                msg.classList.remove('hidden');
+            } finally {
+                btn.innerText = "فتح البوابة";
+                btn.disabled = false;
+            }
+        }
+
+        function updateScore(points) {
+            currentScore += points;
+            localStorage.setItem('paradise_score', currentScore);
+            scoreDisplay.innerText = currentScore;
+        }
+
+        function speak(text) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'tr-TR'; 
+            utterance.rate = 0.9;
+            const voices = window.speechSynthesis.getVoices();
+            const trVoice = voices.find(v => v.lang.includes('tr'));
+            if (trVoice) utterance.voice = trVoice;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function showMessage(type, text) {
+            const box = document.getElementById('msg-box');
+            const icon = document.getElementById('msg-icon');
+            const txt = document.getElementById('msg-text');
+            box.classList.remove('hidden');
+            if(type === 'success') {
+                box.className = "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 rounded-2xl z-50 text-center card-shadow min-w-[200px] bg-green-500 text-white";
+                icon.innerText = "👑";
+            } else {
+                box.className = "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 rounded-2xl z-50 text-center card-shadow min-w-[200px] bg-red-500 text-white";
+                icon.innerText = "❌";
+            }
+            txt.innerText = text;
+            setTimeout(() => box.classList.add('hidden'), 1500);
+        }
+
+        function showCategories() {
+            scoreDisplay.innerText = currentScore;
+            updateNav('home');
+            mainContent.innerHTML = `
+                <div class="mb-6 mt-4">
+                    <h2 class="text-xl font-bold mb-1">اختر موضوعاً</h2>
+                    <p class="text-gray-400 text-sm">ابدأ رحلة التعلم واحصد التيجان</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 pb-12 custom-scrollbar overflow-y-auto max-h-[70vh]" id="categories-grid">
+                    ${data.map(cat => `
+                        <div onclick="startLesson('${cat.id}')" class="category-card rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer bg-white/5">
+                            <span class="text-4xl mb-3">${cat.icon}</span>
+                            <span class="font-bold text-sm">${cat.title}</span>
+                            <span class="text-[10px] mt-2 text-gray-400">10 كلمات</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function startLesson(catId) {
+            const category = data.find(c => c.id === catId);
+            let wordIndex = 0;
+            const renderWord = () => {
+                const word = category.words[wordIndex];
+                mainContent.innerHTML = `
+                    <div class="flex items-center gap-2 mb-8">
+                        <button onclick="showCategories()" class="text-xl">←</button>
+                        <h2 class="text-lg font-bold">${category.title}</h2>
+                        <div class="flex-grow bg-white/10 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-gold-gradient h-full transition-all duration-500" style="width: ${(wordIndex/10)*100}%"></div>
+                        </div>
+                        <span class="text-[10px] opacity-50">${wordIndex+1}/10</span>
+                    </div>
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-48 h-48 bg-white/5 rounded-3xl flex items-center justify-center text-7xl mb-8 card-shadow border border-white/10">
+                            ${word.img}
+                        </div>
+                        <h3 class="text-4xl font-bold tracking-wider mb-2 gold-gradient">${word.tr}</h3>
+                        <p class="text-xl text-gray-300 mb-8">${word.ar}</p>
+                        <button onclick="speak('${word.tr}')" class="bg-white/10 w-16 h-16 rounded-full flex items-center justify-center mb-12 hover:bg-white/20 transition-colors">
+                            <span class="text-2xl">🔊</span>
+                        </button>
+                        <div class="grid grid-cols-1 gap-4 w-full">
+                            <button onclick="checkAnswer('${word.tr}', '${word.tr}')" class="bg-gold-gradient text-[#4a2b4d] font-bold py-4 rounded-xl btn-bounce shadow-lg">تحقق من النطق</button>
+                            <button onclick="nextWord()" class="border border-white/20 py-4 rounded-xl btn-bounce opacity-60">تخطي</button>
+                        </div>
+                    </div>
+                `;
+            };
+            window.checkAnswer = (input, correct) => {
+                updateScore(1);
+                showMessage('success', 'رائع! +1 تاج');
+                speak(correct);
+                setTimeout(() => nextWord(), 1000);
+            };
+            window.nextWord = () => {
+                wordIndex++;
+                if(wordIndex < 10) {
+                    renderWord();
+                } else {
+                    showCompletion(category.title);
+                }
+            };
+            renderWord();
+        }
+
+        function showCompletion(title) {
+            mainContent.innerHTML = `
+                <div class="flex flex-col items-center justify-center text-center py-12">
+                    <div class="crown-icon text-9xl mb-6">👑</div>
+                    <h2 class="text-3xl font-bold mb-4 gold-gradient">أحسنت يا بطل!</h2>
+                    <p class="text-gray-300 mb-8 px-6">لقد أتممت موضوع (${title}) بنجاح وحصلت على 10 تيجان جديدة.</p>
+                    <button onclick="showCategories()" class="bg-gold-gradient text-[#4a2b4d] font-bold px-12 py-4 rounded-xl shadow-lg">العودة للرئيسية</button>
+                </div>
+            `;
+        }
+
+        function showProfile() {
+            updateNav('profile');
+            mainContent.innerHTML = `
+                <div class="py-8">
+                    <div class="flex flex-col items-center mb-10">
+                        <div class="w-24 h-24 rounded-full bg-gold-gradient flex items-center justify-center text-4xl mb-4 text-[#4a2b4d] font-bold">
+                            P
+                        </div>
+                        <h2 class="text-xl font-bold gold-gradient uppercase">Paradis</h2>
+                        <p class="text-sm text-gray-400 tracking-widest">Paradise Türk Student</p>
+                    </div>
+                    <div class="bg-white/5 rounded-2xl p-6 mb-4 flex justify-between items-center border border-white/10">
+                        <div>
+                            <p class="text-xs text-gray-400">إجمالي التيجان</p>
+                            <p class="text-2xl font-bold gold-gradient">${currentScore} 👑</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-gray-400">المستوى</p>
+                            <p class="font-bold">${currentScore > 200 ? 'أستاذ' : currentScore > 100 ? 'متقدم' : 'مبتدئ'}</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white/5 p-4 rounded-xl text-center border border-white/5">
+                            <span class="block text-2xl mb-1">🎯</span>
+                            <span class="text-[10px] text-gray-400 uppercase">المواضيع المنجزة</span>
+                            <span class="block font-bold">${Math.floor(currentScore/10)} / 30</span>
+                        </div>
+                        <div class="bg-white/5 p-4 rounded-xl text-center border border-white/5">
+                            <span class="block text-2xl mb-1">🏅</span>
+                            <span class="text-[10px] text-gray-400 uppercase">الكلمات</span>
+                            <span class="block font-bold">${currentScore} / 300</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateNav(page) {
+            const home = document.getElementById('nav-home');
+            const profile = document.getElementById('nav-profile');
+            if(page === 'home') {
+                home.classList.remove('opacity-50');
+                home.classList.add('text-[#c28d75]');
+                profile.classList.add('opacity-50');
+                profile.classList.remove('text-[#c28d75]');
+            } else {
+                profile.classList.remove('opacity-50');
+                profile.classList.add('text-[#c28d75]');
+                home.classList.add('opacity-50');
+                home.classList.remove('text-[#c28d75]');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('paradise_access_granted');
+            location.reload();
+        }
+
+        window.onload = () => {
+            window.speechSynthesis.getVoices();
+            setTimeout(() => {
+                document.getElementById('loading-overlay').style.display = 'none';
+                if (localStorage.getItem('paradise_access_granted') === 'true') {
+                    document.getElementById('app').classList.remove('hidden');
+                    showCategories();
+                } else {
+                    document.getElementById('auth-overlay').classList.remove('hidden');
+                }
+            }, 2000);
+        };
+    </script>
+</body>
+</html>
